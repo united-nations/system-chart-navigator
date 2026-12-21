@@ -47,18 +47,23 @@ export const appFooter = {
 export const filterControls = {
   /** Outer gradient bar: in the page flow after the title, then sticky
    *  under the header. It bleeds into the page padding; its short faded bottom
-   *  has its own space, so at rest it covers no content */
-  bar: "sticky top-(--header-h) z-30 -mx-4 bg-[linear-gradient(to_bottom,white_calc(100%-1.25rem),transparent)] px-4 pt-3 pb-5 sm:-mx-6 sm:px-6 md:-mx-10 md:px-10 lg:-mx-12 lg:px-12 xl:-mx-16 xl:px-16",
+   *  has its own space, so at rest it covers no content. On phones the padding
+   *  and the fade are smaller, so the fixed bars take less of the screen */
+  bar: "sticky top-(--header-h) z-30 -mx-4 bg-[linear-gradient(to_bottom,white_calc(100%-0.5rem),transparent)] px-4 pt-2 pb-2 sm:-mx-6 sm:bg-[linear-gradient(to_bottom,white_calc(100%-1.25rem),transparent)] sm:px-6 sm:pt-3 sm:pb-5 md:-mx-10 md:px-10 lg:-mx-12 lg:px-12 xl:-mx-16 xl:px-16",
   /** Inner flex row */
   inner:
     "mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-2 gap-y-1 lg:flex-nowrap lg:gap-2",
   /** The search field (package SearchInput): the row's height; 16px text on
    *  phones so iOS does not zoom */
   search: "h-10 text-base sm:text-sm",
-  /** Row buttons (package Button, outline, lg): icon-only below 1024 px */
+  /** Row buttons (package Button, outline, lg) */
   button: "px-3 has-[>svg]:px-3 font-normal",
-  /** The view control's slot: after the search field from 1024 px, else its own row */
-  filters: "order-last flex basis-full lg:order-none lg:basis-auto",
+  /** The view control's slot in the sticky row: after the search field, from
+   *  1024 px only */
+  filters: "hidden lg:flex",
+  /** Below 1024 px the view control stands in its own row under the sticky
+   *  row, in the page flow, so on phones only the search row stays fixed */
+  filtersBelow: "mb-3 flex lg:hidden",
   /** The view control (a radio group), in the look of the package's
    *  SegmentedControl, at the row's height */
   segments:
@@ -117,8 +122,10 @@ export const organSection = {
   /** Entrance animation on the outer wrapper (CSS, so it runs before
    *  hydration; Motion's layout motion takes over after it) */
   wrapper: "animate-in fade-in slide-in-from-bottom-4",
-  /** Clickable heading strip (border-color set inline via CSS var) */
-  headingRow: `group flex items-start border-l-[6px] bg-white/10 px-3 py-2 select-none sm:px-3.5 sm:py-2.5 ${focusRing} focus-visible:ring-inset`,
+  /** The box's heading strip (border-color set inline via CSS var). Not a
+   *  control: sections follow Expand all / Collapse all only */
+  headingRow:
+    "flex items-start border-l-[6px] bg-white/10 px-3 py-2 sm:px-3.5 sm:py-2.5",
   /** A section: the organ's tile, then its box */
   layout: "grid grid-cols-1 items-start gap-1.5",
   /** A principal organ's own tile (fill and accent set inline), as the
@@ -141,11 +148,6 @@ export const organSection = {
   /** h3 — sectionHeading from principalOrganConfigs (e.g. "SUBSIDIARY ORGANS"), rendered inside the heading row above the content area */
   subtitle:
     "text-xs font-medium tracking-norma; text-gray-400 uppercase sm:text-sm",
-  /** Collapse/expand icon button wrapper (absolute positioned) */
-  collapseButtonWrapper: "absolute top-3 right-3 sm:top-3.5 sm:right-3.5",
-  /** Collapse/expand icon button */
-  collapseButton:
-    "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/80 bg-white/80 text-gray-700 shadow-[0_6px_14px_rgba(0,0,0,0.05)] backdrop-blur-sm transition-[transform,box-shadow] duration-200 group-hover:scale-110 group-hover:shadow-[0_8px_20px_rgba(0,0,0,0.10)]",
   /** Left accent border on the content area */
   contentBorder: "border-l-[6px]",
   /**
@@ -169,8 +171,12 @@ export const organSection = {
 
 // ─── Heading that opens the sidebar of an external list (HeadingDetailsButton)
 
-/** Footnote mark (a tooltip trigger, reachable by Tab) */
+/** Footnote mark with a mouse: a tooltip trigger, reachable by Tab */
 export const footnoteMark = `ml-[0.1em] cursor-help rounded-sm text-[0.65em] font-normal text-slate-500 normal-case ${focusRing}`;
+/** Footnote mark on a touch screen: it holds the button that opens the
+ *  note's popover (the button takes the focus ring) */
+export const footnoteMarkTouch =
+  "ml-[0.1em] text-[0.65em] font-normal text-slate-500 normal-case";
 
 export const headingDetails = {
   /** Inherits the heading's font, case and colour; reads as the heading text */

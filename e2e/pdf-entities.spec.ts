@@ -22,9 +22,7 @@ const chipFor = (page: Page, text: string) =>
 test.describe("entries", () => {
   test("collapsed sections expand to show their groups", async ({ page }) => {
     await page.goto("/?expand=false");
-    await expect(
-      page.locator("[aria-expanded='false'][aria-controls^='principal-organ']"),
-    ).toHaveCount(3);
+    await expect(page.locator("[data-collapsed]")).toHaveCount(3);
     await page.getByRole("button", { name: "Expand all sections" }).click();
     const ga = section(page, "General Assembly");
     for (const heading of [
@@ -52,9 +50,7 @@ test.describe("entries", () => {
     );
     await expect(otherBodies).toBeVisible();
     await expect(chipFor(page, "Other bodies")).toHaveCount(0);
-    await expect(
-      page.locator("[aria-expanded='false'][aria-controls^='principal-organ']"),
-    ).toHaveCount(0);
+    await expect(page.locator("[data-collapsed]")).toHaveCount(0);
     await otherBodies.getByRole("button").click();
     await expect(page).toHaveURL(/[?&]entity=ecosoc-other-bodies/);
   });
@@ -77,14 +73,12 @@ test.describe("entries", () => {
     test(`a collapsed section shows every entry its expanded view shows${show ? " (With staff)" : ""}`, async ({
       page,
     }) => {
-      // chips of each collapsible section's content, by accessible name
+      // chips of each section's content (the sections that have a collapsed
+      // preview row), by accessible name
+      let ids: string[] = [];
       const contents = async () => {
         const out: Record<string, string[]> = {};
-        for (const id of await page
-          .locator("[aria-controls^='principal-organ']")
-          .evaluateAll((els) =>
-            els.map((el) => el.getAttribute("aria-controls")!),
-          ))
+        for (const id of ids)
           out[id] = await page
             .locator(`#${id} button[aria-label^='View details for']`, {
               hasNot: page.locator("xpath=ancestor::h2|ancestor::h3"),
@@ -96,11 +90,10 @@ test.describe("entries", () => {
       };
       await page.goto(`/?expand=false${show}`);
       await page.waitForLoadState("networkidle");
-      await expect(
-        page.locator(
-          "[aria-expanded='false'][aria-controls^='principal-organ']",
-        ),
-      ).toHaveCount(3);
+      await expect(page.locator("[data-collapsed]")).toHaveCount(3);
+      ids = await page
+        .locator("[data-collapsed]")
+        .evaluateAll((els) => els.map((el) => el.id));
       const collapsed = await contents();
       await page.goto(`/?q=${show}`);
       await page.waitForLoadState("networkidle");
@@ -423,9 +416,7 @@ test.describe("PBC and HLPF, joined to two organs", () => {
     page,
   }) => {
     await page.goto("/?expand=false");
-    await expect(
-      page.locator("[aria-expanded='false'][aria-controls^='principal-organ']"),
-    ).toHaveCount(3);
+    await expect(page.locator("[data-collapsed]")).toHaveCount(3);
     await expect(chip(page, PBC)).toBeVisible();
     await expect(chip(page, HLPF)).toBeVisible();
     await page.goto("/?q=peacebuilding");
@@ -475,9 +466,7 @@ test.describe("view control", () => {
       hasNot: page.locator("xpath=ancestor::h2|ancestor::h3"),
     });
   // a chip by its label, with or without a Chart note mark ("WORLD BANK GROUP5")
-  test("is one named radio group in the controls row, All by default", async ({
-    page,
-  }) => {
+  test("is one named radio group, All by default", async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     await expect(group(page)).toBeVisible();
@@ -667,9 +656,7 @@ test.describe("view control", () => {
     await expect(page.getByText(/No entities match/)).toBeVisible();
     await page.goto("/?show=ceb&expand=false");
     const ga = section(page, "General Assembly");
-    await expect(
-      ga.locator("[aria-expanded='false'][aria-controls^='principal-organ']"),
-    ).toHaveCount(1);
+    await expect(ga.locator("[data-collapsed]")).toHaveCount(1);
     await expect(chipFor(page, "UNICEF")).toBeVisible();
     await expect(chipFor(page, "First Committee")).toHaveCount(0);
   });
@@ -782,13 +769,13 @@ test.describe("headings that link to lists open the sidebar", () => {
     expect(popups).toBe(0);
   });
 
-  test("in a collapsed section, Enter on the heading opens the sidebar and leaves the section as it is", async ({
+  test("in a collapsed section, Enter on the box heading opens the sidebar", async ({
     page,
   }) => {
     await page.goto("/?expand=false");
     const ga = section(page, "General Assembly");
-    const toggle = ga.locator("[aria-controls^='principal-organ']");
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    const collapsed = ga.locator("[data-collapsed]");
+    await expect(collapsed).toHaveCount(1);
     const button = ga.getByRole("button", {
       name: "View details for Subsidiary organs, General Assembly",
       exact: true,
@@ -797,7 +784,6 @@ test.describe("headings that link to lists open the sidebar", () => {
     await button.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/entity=ga-subsidiary-organs/);
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 
   test("Specialized Agencies opens the sidebar", async ({ page }) => {

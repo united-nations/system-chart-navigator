@@ -783,8 +783,7 @@ export interface PrincipalOrganConfig {
   borderColor?: string; // Optional border color override
   skipCategoryLayer?: boolean; // If true, render entities directly without category grouping
   smallCategoryHeaders?: boolean; // If true, use smaller category header styling
-  noCollapse?: boolean; // If true, always show chips without a collapse toggle
-  headingOnly?: boolean; // If true, render as a static heading bar with no collapse, chips, or content
+  headingOnly?: boolean; // If true, render as a static heading bar with no chips or content
   principalOrgan?: boolean; // One of the six principal organs of the Charter (grouped first, each its own tile)
   detailsEntity?: string; // Data entry whose sidebar the organ's tile opens (when it is not in headingListPages)
 }
@@ -824,7 +823,6 @@ export const principalOrganConfigs: Record<string, PrincipalOrganConfig> = {
     bgColor: "bg-un-system-yellow",
     textColor: "text-black",
     skipCategoryLayer: true,
-    noCollapse: true,
   },
 
   "International Court of Justice": {
@@ -853,7 +851,6 @@ export const principalOrganConfigs: Record<string, PrincipalOrganConfig> = {
     label: "Related Organizations",
     sectionHeading: "",
     skipCategoryLayer: true,
-    noCollapse: true,
     order: 8,
     bgColor: "bg-gray-300",
     borderColor: "un-system-gray-dark",
@@ -864,7 +861,6 @@ export const principalOrganConfigs: Record<string, PrincipalOrganConfig> = {
     label: "Specialized Agencies", // title opens the sidebar: headingListPages
     sectionHeading: "",
     skipCategoryLayer: true,
-    noCollapse: true,
     order: 7,
     // bgColor: "bg-un-system-gray",
     bgColor: "bg-gray-300",

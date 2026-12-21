@@ -133,11 +133,7 @@ test.describe("URL params hydrate without mismatching the static HTML", () => {
       await expect(
         page.locator("[aria-label='Collapse all sections']"),
       ).toBeVisible();
-      await expect(
-        page.locator(
-          "[aria-expanded='false'][aria-controls^='principal-organ']",
-        ),
-      ).toHaveCount(0);
+      await expect(page.locator("[data-collapsed]")).toHaveCount(0);
       await expect
         .poll(() => page.evaluate(() => window.location.search))
         .toBe("");

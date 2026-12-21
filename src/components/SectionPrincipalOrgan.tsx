@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  chipLayoutId,
-  collapseScrollTarget,
-  usePresenceExit,
-} from "@/lib/motion";
+import { chipLayoutId, usePresenceExit } from "@/lib/motion";
 import {
   affiliatedEntities,
   categoryOverrideForOrgan,
@@ -29,9 +25,8 @@ import {
   ordinalSortKey,
 } from "@/lib/utils";
 import { Entity } from "@/types/entity";
-import { Maximize2, Minimize2 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { KeyboardEvent, MouseEvent, useContext, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useContext, useRef } from "react";
 import {
   getHeadingListPage,
   getOrganDetailsId,
@@ -61,7 +56,8 @@ interface PrincipalOrganSectionProps {
   entities: Entity[];
   onEntityClick: (entitySlug: string) => void;
   showReviewBorders?: boolean;
-  /** Expand all / Collapse all; sections start in this state */
+  /** Expand all / Collapse all: every section follows it (no section has a
+   *  toggle of its own) */
   forceExpanded: boolean;
   /** The selected view (With staff, CEB members), or null for all */
   show?: Show;
@@ -90,24 +86,13 @@ export default function PrincipalOrganSection({
 
   // Check if this organ should skip the category layer entirely (from config)
   const skipCategoryLayer = organConfig?.skipCategoryLayer === true;
-  const noCollapse = organConfig?.noCollapse === true;
   const smallCategoryHeaders = organConfig?.smallCategoryHeaders === true;
   // An organ left with no items (a checked filter removed them all) shows only
-  // its title, as the heading-only organs do: no box, no collapse control
+  // its title, as the heading-only organs do: no box
   const headingOnly =
     organConfig?.headingOnly === true || entities.length === 0;
-  const [isExpanded, setIsExpanded] = useState(forceExpanded);
-
-  // "Expand all" / "Collapse all": followed in the same render (not in an
-  // effect), so every section changes in one commit and glides together
-  const [lastForceExpanded, setLastForceExpanded] = useState(forceExpanded);
-  if (forceExpanded !== lastForceExpanded) {
-    setLastForceExpanded(forceExpanded);
-    setIsExpanded(forceExpanded);
-  }
-  const reduceMotion = useReducedMotion();
+  const isExpanded = forceExpanded;
   const exit = usePresenceExit();
-  const headingRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
 
   const contentId = `principal-organ-${principalOrganSlugs[groupKey] || groupKey.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
@@ -187,44 +172,6 @@ export default function PrincipalOrganSection({
   const openSlug = useOpenEntitySlug();
   const chipRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
-  // Chips glide between the preview row and their sections, and the box
-  // grows or shrinks (Motion layout animations). A collapse started from a
-  // heading half under the sticky controls brings it back into view.
-  const toggleExpanded = () => {
-    const collapsing = isExpanded;
-    setIsExpanded(!collapsing);
-    const heading = headingRef.current;
-    const controls = document.querySelector("[data-controls-bar]");
-    if (!collapsing || !heading || !controls) return;
-    const top = collapseScrollTarget(
-      heading.getBoundingClientRect().top,
-      window.scrollY,
-      controls.getBoundingClientRect().bottom,
-    );
-    if (top === null) return;
-    requestAnimationFrame(() =>
-      window.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" }),
-    );
-  };
-
-  const handleHeadingClick = () => {
-    toggleExpanded();
-  };
-
-  const handleHeadingKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    // Keys on a control inside the heading (a heading that opens its list
-    // sidebar, a link) belong to that control, not to the section toggle
-    if (event.target !== event.currentTarget) return;
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      toggleExpanded();
-    }
-  };
-
-  const stopTogglePropagation = (event: MouseEvent<HTMLAnchorElement>) => {
-    event.stopPropagation();
-  };
-
   // A principal organ shows its own tile; its box holds its subsidiary
   // bodies. An organ with nothing under it (ICJ, Trusteeship Council, or one
   // a view emptied) is the tile alone. A section that is not an organ is its
@@ -240,13 +187,12 @@ export default function PrincipalOrganSection({
     ((show !== null && !matchesFilter(tileId, show)) ||
       (preview !== null && isDimmed(tileId)));
   const hasBox = !isOrgan || !headingOnly;
-  const collapsible = !headingOnly && !noCollapse;
 
   // The organ's (or section's) name, with its footnote marks. It opens the
   // organ's sidebar (no title links out); the tile is marked while it is open
   const detailsSlug = getOrganDetailsSlug(groupKey);
   const detailsOpen = detailsSlug !== null && openSlug === detailsSlug;
-  const titleNode = (footnoteFocusable: boolean) => (
+  const titleNode = () => (
     <>
       {detailsSlug ? (
         <button
@@ -265,10 +211,7 @@ export default function PrincipalOrganSection({
         groupLabel
       )}
       {getCategoryFootnote(groupKey) && (
-        <Footnote
-          footnoteNumbers={getCategoryFootnote(groupKey)!}
-          focusable={footnoteFocusable}
-        />
+        <Footnote footnoteNumbers={getCategoryFootnote(groupKey)!} />
       )}
     </>
   );
@@ -338,7 +281,7 @@ export default function PrincipalOrganSection({
               borderColor: borderColor,
             }}
           >
-            <h2 className={organSection.organName}>{titleNode(true)}</h2>
+            <h2 className={organSection.organName}>{titleNode()}</h2>
           </div>
         ) : null}
 
@@ -361,22 +304,8 @@ export default function PrincipalOrganSection({
             }}
           >
             <motion.div
-              ref={headingRef}
               layout
-              role={!collapsible ? undefined : "button"}
-              tabIndex={!collapsible ? undefined : 0}
-              aria-controls={!collapsible ? undefined : contentId}
-              aria-expanded={!collapsible ? undefined : isExpanded}
-              onClick={!collapsible ? undefined : handleHeadingClick}
-              onKeyDown={!collapsible ? undefined : handleHeadingKeyDown}
-              title={
-                !collapsible
-                  ? undefined
-                  : isExpanded
-                    ? "Click to collapse"
-                    : "Click to expand"
-              }
-              className={`${organSection.headingRow}${collapsible ? "cursor-pointer" : ""}`}
+              className={organSection.headingRow}
               style={{
                 borderColor: borderColor,
               }}
@@ -398,7 +327,6 @@ export default function PrincipalOrganSection({
                         <ExternalLink
                           href={sectionHeadingLink}
                           className="font-semibold hover:underline"
-                          onClick={stopTogglePropagation}
                         >
                           {sectionHeading}
                         </ExternalLink>
@@ -411,37 +339,26 @@ export default function PrincipalOrganSection({
                             groupKey,
                             sectionHeading,
                           )!}
-                          focusable={!collapsible}
                         />
                       )}
                     </h3>
                   )
                 ) : (
-                  <h2 className={organSection.boxTitle}>
-                    {titleNode(!collapsible)}
-                  </h2>
+                  <h2 className={organSection.boxTitle}>{titleNode()}</h2>
                 )}
               </div>
-
-              {collapsible && (
-                <div className={organSection.collapseButtonWrapper}>
-                  <div className={organSection.collapseButton}>
-                    <span className="sr-only">
-                      {isExpanded ? "Collapse section" : "Expand section"}
-                    </span>
-                    {isExpanded ? (
-                      <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : (
-                      <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                  </div>
-                </div>
-              )}
             </motion.div>
 
             {!headingOnly && (
               <div
                 id={contentId}
+                // The collapsed preview row is showing (Collapse all); a
+                // section with no category layer looks the same either way
+                data-collapsed={
+                  !isExpanded && !skipCategoryLayer && hasDefinedCategories
+                    ? ""
+                    : undefined
+                }
                 className={`${organSection.contentBorder} ${organSection.content}`}
                 style={{ borderColor: borderColor }}
               >

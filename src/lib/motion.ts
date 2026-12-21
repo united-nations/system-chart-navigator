@@ -43,19 +43,3 @@ const ident = (value: string) =>
  */
 export const chipLayoutId = (id: string, organ: string) =>
   `chip-${ident(organ)}-${ident(id)}`;
-
-/**
- * Where to scroll after a section collapses, so its heading (`top`, a
- * viewport y) sits just under the sticky header and controls (`stickyBottom`).
- * A collapse never moves the heading, so its position before the change is
- * where it stays. Null when the heading is already in view.
- */
-export function collapseScrollTarget(
-  top: number,
-  scrollY: number,
-  stickyBottom: number,
-  gap = 8,
-): number | null {
-  if (top >= stickyBottom) return null;
-  return Math.max(0, scrollY + top - stickyBottom - gap);
-}

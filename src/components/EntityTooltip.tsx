@@ -9,6 +9,7 @@ import {
   hideTooltipEntities,
   principalOrganConfigs,
 } from "@/lib/constants";
+import { useCanHover } from "@/lib/useCanHover";
 import { getCssColorVarDark, normalizePrincipalOrgan } from "@/lib/utils";
 import { Entity } from "@/types/entity";
 import { useState, useRef } from "react";
@@ -24,6 +25,7 @@ export default function EntityTooltip({
 }: EntityTooltipProps) {
   const [open, setOpen] = useState(false);
   const blockedRef = useRef(false);
+  const canHover = useCanHover();
 
   // Custom tooltip text overrides the default "long name (acronym)" content.
   const customTooltip = chipTooltips[entity.entity];
@@ -57,9 +59,14 @@ export default function EntityTooltip({
 
   return (
     <Tooltip
-      open={open}
+      // No tooltip on a touch screen: a tap opens the sidebar at once, which
+      // shows the long name, and a tooltip would only show after the sidebar
+      // closes (focus returns to the chip), over the chart. The tree keeps
+      // its shape, so the chips do not remount when hydration finds a touch
+      // screen
+      open={canHover && open}
       onOpenChange={(v) => {
-        if (!blockedRef.current) setOpen(v);
+        if (canHover && !blockedRef.current) setOpen(v);
       }}
       delayDuration={200}
       disableHoverableContent
@@ -87,11 +94,8 @@ export default function EntityTooltip({
               {affiliationLabel}
             </p>
           )}
-          <p className="mt-0.5 hidden text-left text-xs text-wrap text-slate-500 sm:block">
+          <p className="mt-0.5 text-left text-xs text-wrap text-slate-500">
             Click to view details
-          </p>
-          <p className="mt-1 text-left text-xs text-wrap text-slate-500 sm:hidden">
-            Tap to view details
           </p>
         </div>
       </TooltipContent>

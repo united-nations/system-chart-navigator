@@ -257,3 +257,42 @@ for (const route of ["/about/"]) {
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   });
 }
+
+test("a tap on a Chart note mark opens the note", async ({ page }) => {
+  // Tooltips do not open on a touch screen, so the marks open a popover
+  await page.goto("/");
+  // `:visible`: the first mark in DOM order can be in a desktop-only spot
+  const mark = page
+    .locator("button[aria-label^='Chart note ']:visible")
+    .first();
+  await expect(mark).toBeVisible();
+  await mark.tap();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.locator("[role='tooltip']")).toHaveCount(0);
+});
+
+test("no chip tooltip shows after the sidebar closes", async ({ page }) => {
+  // A tap opens the sidebar at once; when it closes, focus returns to the
+  // chip, which used to open the tooltip over the chart
+  await page.goto("/");
+  const chip = page
+    .locator("button[aria-label^='View details']:visible")
+    .first();
+  await chip.tap();
+  await expect(page).toHaveURL(/entity=/);
+  await page.getByRole("button", { name: "Close sidebar", exact: true }).tap();
+  await expect(page).not.toHaveURL(/entity=/);
+  await page.waitForTimeout(500);
+  await expect(page.locator("[role='tooltip']")).toHaveCount(0);
+});
+
+test("only the search row stays fixed on a phone", async ({ page }) => {
+  // The controls row is one row (search, Collapse, PDF): 8 + 40 + 8 px
+  // (+1 for sub-pixel rounding)
+  await page.goto("/");
+  const bar = page.locator("[data-controls-bar]");
+  expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(57);
+  await expect(
+    page.getByRole("button", { name: "Collapse all sections" }),
+  ).toContainText("Collapse");
+});

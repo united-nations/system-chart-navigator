@@ -294,8 +294,8 @@ test.describe("chip clusters", () => {
 });
 
 test.describe("motion", () => {
-  const collapsedHeading =
-    "[aria-expanded='false'][aria-controls^='principal-organ']";
+  // Sections follow Expand all / Collapse all only (no section toggle)
+  const selector = "[data-organ-section='General Assembly']";
   // Chips Motion is moving carry an inline transform other than none
   const movingChips = (selector: string) =>
     `[...document.querySelector(${JSON.stringify(selector)})
@@ -312,20 +312,14 @@ test.describe("motion", () => {
     const page = await context.newPage();
     await page.goto("/?expand=false");
     await page.waitForLoadState("networkidle");
-    const heading = page.locator(collapsedHeading).first();
-    const id = await heading.getAttribute("aria-controls");
-    const selector = `[aria-controls='${id}']`;
-    await heading.click();
+    await page.getByRole("button", { name: "Expand all sections" }).click();
     // mid-glide: the chips are on their way from the preview row
     expect(await page.evaluate(movingChips(selector))).toBeGreaterThan(0);
     // settled: every chip in its place, none left transformed
     await expect
       .poll(() => page.evaluate(movingChips(selector)), { timeout: 2000 })
       .toBe(0);
-    await expect(page.locator(selector)).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
+    await expect(page.locator(`${selector} [data-collapsed]`)).toHaveCount(0);
     await context.close();
   });
 
@@ -333,14 +327,8 @@ test.describe("motion", () => {
     // the suite runs with reducedMotion: "reduce" (playwright.config.ts)
     await page.goto("/?expand=false");
     await page.waitForLoadState("networkidle");
-    const heading = page.locator(collapsedHeading).first();
-    const id = await heading.getAttribute("aria-controls");
-    const selector = `[aria-controls='${id}']`;
-    await heading.click();
-    await expect(page.locator(selector)).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
+    await page.getByRole("button", { name: "Expand all sections" }).click();
+    await expect(page.locator(`${selector} [data-collapsed]`)).toHaveCount(0);
     expect(await page.evaluate(movingChips(selector))).toBe(0);
     // a view removes chips at once (no exit animation keeps them around)
     await page.getByRole("radio", { name: "CEB members" }).click();
@@ -455,4 +443,16 @@ test.describe("footer footnotes", () => {
     await toggle.click();
     await expect(notes).toHaveCount(0);
   });
+});
+
+test("no section heading is a toggle", async ({ page }) => {
+  // Sections follow Expand all / Collapse all only, so no control (a box
+  // heading that opens its list sidebar) nests in another
+  await page.goto("/");
+  await expect(page.locator("[aria-controls^='principal-organ']")).toHaveCount(
+    0,
+  );
+  await expect(
+    page.locator("[data-organ-section] [role='button']"),
+  ).toHaveCount(0);
 });
