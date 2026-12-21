@@ -287,12 +287,9 @@ test("no chip tooltip shows after the sidebar closes", async ({ page }) => {
 });
 
 test("only the search row stays fixed on a phone", async ({ page }) => {
-  // The controls row is one row (search, Collapse, PDF): 8 + 40 + 8 px
+  // The controls row is one row (search, two icon buttons): 8 + 40 + 8 px
   // (+1 for sub-pixel rounding)
   await page.goto("/");
   const bar = page.locator("[data-controls-bar]");
   expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(57);
-  await expect(
-    page.getByRole("button", { name: "Collapse all sections" }),
-  ).toContainText("Collapse");
 });

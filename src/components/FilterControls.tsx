@@ -89,7 +89,8 @@ export default function FilterControls({
           </div>
 
           {/* Collapse all / Expand all (sections start expanded; no section has
-            a toggle of its own) — secondary; a short label below 640 px */}
+            a toggle of its own) — secondary, icon-only below 1024 px so the
+            search field keeps its width */}
           <Button
             variant="outline"
             size="lg"
@@ -100,9 +101,8 @@ export default function FilterControls({
             }
           >
             {allExpanded ? <Shrink /> : <Expand />}
-            <span aria-hidden="true">
-              {allExpanded ? "Collapse" : "Expand"}
-              <span className="hidden sm:inline"> all</span>
+            <span className="hidden lg:inline">
+              {allExpanded ? "Collapse all" : "Expand all"}
             </span>
           </Button>
 
