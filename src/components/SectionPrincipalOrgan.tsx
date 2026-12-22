@@ -307,6 +307,7 @@ export default function PrincipalOrganSection({
               layout
               className={organSection.headingRow}
               style={{
+                background: `color-mix(in srgb, ${getCssColorVar(organBgColor)} 55%, white)`,
                 borderColor: borderColor,
               }}
             >

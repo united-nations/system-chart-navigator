@@ -122,10 +122,11 @@ export const organSection = {
   /** Entrance animation on the outer wrapper (CSS, so it runs before
    *  hydration; Motion's layout motion takes over after it) */
   wrapper: "animate-in fade-in slide-in-from-bottom-4",
-  /** The box's heading strip (border-color set inline via CSS var). Not a
-   *  control: sections follow Expand all / Collapse all only */
-  headingRow:
-    "flex items-start border-l-[6px] bg-white/10 px-3 py-2 sm:px-3.5 sm:py-2.5",
+  /** The box's title band: across the full width of the box, in a stronger
+   *  tint than its content (fill and border-color set inline), so the title
+   *  reads as the title of the whole box. Not a control: sections follow
+   *  Expand all / Collapse all only */
+  headingRow: "flex items-start border-l-[6px] px-3 py-2 sm:px-3.5",
   /** A section: the organ's tile, then its box */
   layout: "grid grid-cols-1 items-start gap-1.5",
   /** A principal organ's own tile (fill and accent set inline), as the
@@ -141,7 +142,7 @@ export const organSection = {
   /** The label of an organ's box ("SUBSIDIARY ORGANS"): a level under the
    *  organ's name, as the Chart's box labels */
   boxLabel:
-    "text-xs leading-tight font-semibold tracking-wider text-gray-600 uppercase sm:text-sm",
+    "text-xs leading-tight font-semibold tracking-wider text-gray-900 uppercase sm:text-sm",
   /** h2 — principal organ name (e.g. "General Assembly") */
   title:
     "text-base leading-tight font-bold tracking-normal text-black uppercase sm:text-[1.25rem] md:text-[1.45rem]",
@@ -151,11 +152,10 @@ export const organSection = {
   /** Left accent border on the content area */
   contentBorder: "border-l-[6px]",
   /**
-   * Content area below the heading row (padding only — no top by design historically).
-   * pt controls the gap between the sectionHeading subtitle (e.g. "SUBSIDIARY ORGANS")
-   * and the first row of chips/categories. Keep pt in sync with subcategorySection.wrapper (mt-2).
+   * Content area below the title band (padding only). pt is the gap between
+   * the band and the first row of chips/categories.
    */
-  content: "px-3 pt-2 pb-3 sm:px-3.5 sm:pb-4",
+  content: "px-3 pt-3 pb-3 sm:px-3.5 sm:pb-4",
   /** Vertical spacing between sibling category blocks within an expanded organ */
   categorySpacing: "space-y-2.5",
   /**
@@ -201,8 +201,7 @@ export const categorySection = {
 export const subcategorySection = {
   /**
    * Top spacing that separates this subcategory from the previous sibling
-   * (either the category chip row or another subcategory). Keep in sync with
-   * organSection.content pt value so indentation levels feel consistent.
+   * (either the category chip row or another subcategory).
    */
   wrapper: "mt-2",
   /** h3 subcategory label — spacing below pushes chips away from the label */
