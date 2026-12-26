@@ -22,7 +22,7 @@ dependencies = [
 ]
 
 [tool.uv]
-# Pin the uv toolchain itself so CI and local dev can't drift across a minor
-# release. setup-uv reads this and installs the newest matching version;
-# local uv exits with an error if it falls outside the range.
-required-version = ">=0.12.5,<0.13"
+exclude-newer = "7 days"
+# Minimum uv version. setup-uv reads this and installs the newest matching version;
+# local uv exits with an error if it is older.
+required-version = ">=0.13.4"
