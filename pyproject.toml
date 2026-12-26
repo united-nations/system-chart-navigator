@@ -3,7 +3,7 @@ name = "un-system-chart-navigator"
 version = "0.1.0"
 description = "Interactively navigate the United Nations System"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
     "beautifulsoup4>=4.13.5",
     "black>=25.1.0",
