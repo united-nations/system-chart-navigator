@@ -18,13 +18,14 @@ jobs:
             - name: Set up uv
               uses: astral-sh/setup-uv@v10.4.2
               with:
-                  enable-cache: true
+                  version: latest-known
+                  require-checksums: true
 
             - name: Install dependencies from lockfile
-              run: uv sync --frozen
+              run: uv sync --locked
 
             - name: Run link verification
-              run: uv run python python/verification/verify_links.py
+              run: uv run --locked python python/verification/verify_links.py
 
             - name: Commit and push changes
               run: |
